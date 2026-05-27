@@ -98,10 +98,10 @@ export function PrivacyPolicy() {
         </p>
         <div className="inline-block px-4 py-2 bg-warm-light rounded-lg">
           <a
-            href="mailto:support@knotwith.com"
+            href="mailto:admin@knotwith.com"
             className="text-primary font-medium hover:underline"
           >
-            support@knotwith.com
+            admin@knotwith.com
           </a>
         </div>
       </Section>

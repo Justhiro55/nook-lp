@@ -1,6 +1,6 @@
 import { PageLayout } from '../components/PageLayout'
 
-const SUPPORT_EMAIL = 'support@knotwith.com'
+const SUPPORT_EMAIL = 'admin@knotwith.com'
 
 export function Contact() {
   const handleCopyEmail = () => {
