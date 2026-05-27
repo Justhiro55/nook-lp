@@ -384,7 +384,7 @@ function App() {
       {/* Footer */}
       <footer className="bg-primary text-white py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-6 lg:px-10 text-center">
-          <img src={imgLogo} alt="nook" className="h-14 lg:h-20 mx-auto mb-6 invert" />
+          <img src={imgLogo} alt="nook" className="h-10 lg:h-14 mx-auto mb-6 invert" />
           <p className="text-white/80 mb-10 text-lg">今日の予定を、小さな世界に</p>
 
           <nav className="flex flex-wrap justify-center gap-x-8 gap-y-4 mb-10">
