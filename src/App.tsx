@@ -5,9 +5,7 @@ import imgFeature1 from './assets/feature1.png'
 import imgFeature2 from './assets/feature2.png'
 import imgFeature3 from './assets/feature3.png'
 
-// Figma assets (7日間有効 - 本番では静的ファイルに置き換え)
-const imgAppIcon = "https://www.figma.com/api/mcp/asset/edda23b9-be03-4d6c-bf6b-76d6dff979ba";
-const imgFooterLogo = "https://www.figma.com/api/mcp/asset/6d3e20c6-09bc-4864-9dfa-995dae2b76c9";
+const imgAppIcon = '/favicon.png'
 
 const TESTFLIGHT_URL = 'https://testflight.apple.com/join/wV3fVbg2'
 
@@ -386,7 +384,7 @@ function App() {
       {/* Footer */}
       <footer className="bg-primary text-white py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-6 lg:px-10 text-center">
-          <img src={imgFooterLogo} alt="nook" className="h-14 lg:h-20 mx-auto mb-6" />
+          <img src={imgLogo} alt="nook" className="h-14 lg:h-20 mx-auto mb-6 invert" />
           <p className="text-white/80 mb-10 text-lg">今日の予定を、小さな世界に</p>
 
           <nav className="flex flex-wrap justify-center gap-x-8 gap-y-4 mb-10">
