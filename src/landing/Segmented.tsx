@@ -41,7 +41,7 @@ export function Segmented<T extends string | number>({
               />
               <label htmlFor={id} onPointerEnter={() => onPreview?.(o.id)}>
                 <span>{o.label}</span>
-                {o.sub && <span className="text-[0.8125rem] leading-tight text-ink-3 tabular-nums">{o.sub}</span>}
+                {o.sub && <span className="text-[0.8125rem] leading-tight text-ink-2 tabular-nums">{o.sub}</span>}
               </label>
             </Fragment>
           )
