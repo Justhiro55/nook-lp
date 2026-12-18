@@ -3,7 +3,7 @@ import { PageLayout } from '../components/PageLayout'
 export function Terms() {
   return (
     <PageLayout title="利用規約" updatedAt="2025年3月18日">
-      <p className="text-text-muted leading-relaxed mb-10">
+      <p className="text-ink-2 leading-relaxed mb-10">
         本利用規約（以下「本規約」）は、nook（以下「本アプリ」）の利用条件を定めるものです。
         ユーザーの皆様には、本規約に同意いただいた上で、本アプリをご利用いただきます。
       </p>
@@ -88,7 +88,7 @@ export function Terms() {
         content="本規約の解釈にあたっては、日本法を準拠法とします。本アプリに関して紛争が生じた場合には、東京地方裁判所を専属的合意管轄とします。"
       />
 
-      <p className="text-center text-text-light mt-12">以上</p>
+      <p className="text-center text-ink-3 mt-12">以上</p>
     </PageLayout>
   )
 }
@@ -97,10 +97,10 @@ export function Terms() {
 function SectionText({ number, title, content }: { number: string; title: string; content: string }) {
   return (
     <div className="mb-10 flex gap-4">
-      <span className="text-2xl font-light text-earth w-8 shrink-0">{number}</span>
+      <span className="text-2xl text-ink-3 w-8 shrink-0">{number}</span>
       <div>
-        <h2 className="text-lg font-bold text-primary mb-3">{title}</h2>
-        <p className="text-text-muted leading-relaxed">{content}</p>
+        <h2 className="text-lg font-bold text-ink mb-3">{title}</h2>
+        <p className="text-ink-2 leading-relaxed">{content}</p>
       </div>
     </div>
   )
@@ -109,15 +109,15 @@ function SectionText({ number, title, content }: { number: string; title: string
 function SectionWithList({ number, title, intro, items }: { number: string; title: string; intro: string; items: string[] }) {
   return (
     <div className="mb-10 flex gap-4">
-      <span className="text-2xl font-light text-earth w-8 shrink-0">{number}</span>
+      <span className="text-2xl text-ink-3 w-8 shrink-0">{number}</span>
       <div>
-        <h2 className="text-lg font-bold text-primary mb-3">{title}</h2>
-        <p className="text-text-muted leading-relaxed mb-4">{intro}</p>
+        <h2 className="text-lg font-bold text-ink mb-3">{title}</h2>
+        <p className="text-ink-2 leading-relaxed mb-4">{intro}</p>
         <ul className="space-y-2">
           {items.map((item, i) => (
             <li key={i} className="flex items-start gap-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-warm mt-2.5 shrink-0" />
-              <span className="text-text-muted">{item}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-ink-3 mt-2.5 shrink-0" />
+              <span className="text-ink-2">{item}</span>
             </li>
           ))}
         </ul>
@@ -128,12 +128,12 @@ function SectionWithList({ number, title, intro, items }: { number: string; titl
 
 function ImportantSection({ number, title, children }: { number: string; title: string; children: React.ReactNode }) {
   return (
-    <div className="mb-10 p-6 bg-white rounded-2xl border border-warm/30 shadow-soft">
+    <div className="mb-10 p-6 bg-surface rounded-2xl border border-[color:var(--line)]">
       <div className="flex items-center gap-3 mb-4">
-        <span className="text-xl font-light text-warm">{number}</span>
-        <h2 className="text-lg font-bold text-primary">{title}</h2>
+        <span className="text-xl text-ink-3">{number}</span>
+        <h2 className="text-lg font-bold text-ink">{title}</h2>
       </div>
-      <div className="text-text-muted leading-relaxed">{children}</div>
+      <div className="text-ink-2 leading-relaxed">{children}</div>
     </div>
   )
 }
