@@ -3,99 +3,269 @@
 @tailwind utilities;
 
 @layer base {
+  /* アプリの AppTheme と同じ値。地は無彩色、強調はネイビーだけ */
+  :root {
+    --bg: 243 243 243;
+    --surface: 255 255 255;
+    --muted: 234 234 234;
+    --ink: 43 58 85;
+    --ink-2: 82 92 112;
+    --ink-3: 99 108 125;
+    --accent: 43 58 85;
+    --on-accent: 255 255 255;
+    --line: rgb(43 58 85 / 0.1);
+    --image-outline: rgb(0 0 0 / 0.08);
+    --frame-shadow: 0 1px 2px rgb(17 24 39 / 0.06), 0 24px 48px -24px rgb(17 24 39 / 0.28);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: 17 18 20;
+      --surface: 28 29 32;
+      --muted: 40 41 45;
+      --ink: 236 238 242;
+      --ink-2: 184 189 199;
+      --ink-3: 154 161 174;
+      --accent: 236 238 242;
+      --on-accent: 27 36 54;
+      --line: rgb(255 255 255 / 0.1);
+      --image-outline: rgb(255 255 255 / 0.08);
+      --frame-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 48px -24px rgb(0 0 0 / 0.6);
+      color-scheme: dark;
+    }
+  }
+
   html {
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    font-family: 'Zen Maru Gothic', sans-serif;
-    background-color: #faf9f7;
-    color: #2d2d2d;
+    @apply bg-bg font-sans text-body text-ink;
+    line-break: strict;
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   ::selection {
-    background-color: #cfe8ff;
-    color: #2b3a55;
+    background-color: rgb(var(--ink) / 0.16);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--ink));
+    outline-offset: 3px;
   }
 }
 
 @layer components {
-  /* 紙のようなテクスチャ */
-  .paper-texture {
-    position: relative;
+  .container-page {
+    @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-10;
   }
 
-  .paper-texture::before {
+  /* 主なボタン。押した瞬間に少し縮む */
+  .btn-primary {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-accent px-7 font-medium text-accent-on;
+    transition: transform 160ms var(--ease-out), background-color 150ms ease;
+  }
+  .btn-primary--small {
+    @apply min-h-[44px] px-5 text-small;
+  }
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+      background-color: rgb(var(--accent) / 0.88);
+    }
+  }
+
+  .text-link {
+    @apply inline-flex min-h-[44px] items-center text-ink-2 underline decoration-ink/30 underline-offset-4;
+    transition: color 150ms ease, text-decoration-color 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .text-link:hover {
+      @apply text-ink decoration-ink;
+    }
+  }
+
+  /* 写真の枠。画像の縁に薄い線、浮いているので影 */
+  .frame {
+    @apply relative overflow-hidden rounded-frame bg-muted;
+    box-shadow: var(--frame-shadow);
+  }
+  .frame::after {
     content: '';
     position: absolute;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    opacity: 0.03;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--image-outline);
     pointer-events: none;
-    mix-blend-mode: multiply;
   }
 
-  /* 装飾的な丸 */
-  .deco-blob {
-    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  /* 選択肢の並び（iOS のセグメントと同じ形）。中身は radio */
+  .segmented {
+    @apply inline-grid auto-cols-fr grid-flow-col gap-1 rounded-full bg-muted p-1;
+  }
+  .segmented label {
+    @apply relative flex min-h-[44px] cursor-pointer select-none flex-col items-center justify-center rounded-full px-4 text-center text-small text-ink-2;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+  .segmented input:checked + label {
+    @apply bg-surface font-medium text-ink;
+    box-shadow: 0 1px 2px rgb(17 24 39 / 0.12), 0 0 0 0.5px rgb(17 24 39 / 0.06);
+  }
+  .segmented input:focus-visible + label {
+    outline: 2px solid rgb(var(--ink));
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .segmented input:not(:checked) + label:hover {
+      @apply text-ink;
+    }
   }
 
-  /* フェードインアニメーション用 */
-  .fade-in-section {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  /* 分身のスタイル。選んだものは枠で示す */
+  .style-choice {
+    @apply flex h-[104px] cursor-pointer items-end justify-center rounded-[16px] bg-muted pb-2;
+    box-shadow: inset 0 0 0 2px transparent;
+    transition: box-shadow 150ms ease, background-color 150ms ease;
+  }
+  .style-choice[data-checked='true'] {
+    @apply bg-surface;
+    box-shadow: inset 0 0 0 2px rgb(var(--ink)), 0 1px 2px rgb(17 24 39 / 0.12);
+  }
+  input:focus-visible + .style-choice {
+    outline: 2px solid rgb(var(--ink));
+    outline-offset: 2px;
   }
 
-  .fade-in-section.is-visible {
-    opacity: 1;
-    transform: translateY(0);
+  /* 予定の色。アプリのカレンダーと同じ、薄い下地に濃い文字 */
+  .schedule-chip {
+    @apply inline-block rounded-lg px-2.5 py-1 font-medium leading-snug;
+    background-color: var(--chip-bg);
+    color: var(--chip-text);
+  }
+  @media (prefers-color-scheme: dark) {
+    .schedule-chip {
+      background-color: var(--chip-bg-dark);
+      color: var(--chip-text-dark);
+    }
   }
 
-  /* ホバーエフェクト */
-  .hover-lift {
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  .footer-link {
+    @apply inline-flex min-h-[44px] items-center px-2 text-small text-ink-2;
+    transition: color 150ms ease;
   }
-
-  .hover-lift:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 40px rgba(43, 58, 85, 0.12);
-  }
-
-  /* グラデーションテキスト */
-  .gradient-text {
-    background: linear-gradient(135deg, #2b3a55 0%, #3d5178 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* 波のような区切り */
-  .wave-divider {
-    position: relative;
-  }
-
-  .wave-divider::after {
-    content: '';
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    right: 0;
-    height: 60px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60'%3E%3Cpath fill='%23faf9f7' d='M0,30 C360,60 720,0 1080,30 C1260,45 1350,45 1440,30 L1440,60 L0,60 Z'/%3E%3C/svg%3E") no-repeat center bottom;
-    background-size: cover;
+  @media (hover: hover) and (pointer: fine) {
+    .footer-link:hover {
+      @apply text-ink;
+    }
   }
 }
 
 @layer utilities {
-  /* スクロールアニメーション用ディレイ */
-  .delay-100 { animation-delay: 100ms; }
-  .delay-200 { animation-delay: 200ms; }
-  .delay-300 { animation-delay: 300ms; }
-  .delay-400 { animation-delay: 400ms; }
-  .delay-500 { animation-delay: 500ms; }
+  .sr-only-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+}
+
+/* ---------- 動き ---------- */
+
+/* 画像が届いたら静かに出す（読み込みで急に現れないように） */
+.reveal-on-load {
+  opacity: 0;
+  transform: scale(0.985);
+  transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+}
+.reveal-on-load[data-loaded='true'] {
+  opacity: 1;
+  transform: none;
+}
+
+/* 重ねた画像の切り替え。新しい方が上で現れ、古い方はそのあと消える */
+.stack-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  z-index: 0;
+  transition: opacity 0s linear 360ms;
+}
+.stack-layer[data-active='true'] {
+  opacity: 1;
+  z-index: 1;
+  transition: opacity 360ms var(--ease-out);
+}
+.stack-layer img,
+.time-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 時間をボタンで選んだときだけ、時間の重なりもなめらかに変える（スクロール中は指に合わせて即時） */
+.is-stepping .time-layer {
+  transition: opacity 360ms var(--ease-out);
+}
+
+/* 1日の箱庭: 広い画面ではスクロールのあいだ箱庭を留める */
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .day-track {
+    height: 260vh;
+  }
+  .day-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* 動きを減らす設定: 移動と拡大は止め、透明度の変化だけ短く残す */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-load {
+    transform: none;
+    transition-duration: 200ms;
+  }
+  .stack-layer[data-active='true'],
+  .is-stepping .time-layer {
+    transition-duration: 200ms;
+  }
+  .stack-layer {
+    transition-delay: 200ms;
+  }
+  .btn-primary,
+  .btn-primary:active {
+    transform: none;
+  }
+}
+
+/* 日本語の見出しや短い文を、語の途中で折り返さない（対応しているブラウザだけ） */
+h1,
+h2,
+h3,
+th,
+td,
+label,
+figcaption {
+  word-break: auto-phrase;
 }
