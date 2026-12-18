@@ -99,7 +99,7 @@ function SectionText({ number, title, content }: { number: string; title: string
     <div className="mb-10 flex gap-4">
       <span className="text-2xl text-ink-3 w-8 shrink-0">{number}</span>
       <div>
-        <h2 className="text-lg font-bold text-ink mb-3">{title}</h2>
+        <h2 className="text-lg font-medium text-ink mb-3">{title}</h2>
         <p className="text-ink-2 leading-relaxed">{content}</p>
       </div>
     </div>
@@ -111,7 +111,7 @@ function SectionWithList({ number, title, intro, items }: { number: string; titl
     <div className="mb-10 flex gap-4">
       <span className="text-2xl text-ink-3 w-8 shrink-0">{number}</span>
       <div>
-        <h2 className="text-lg font-bold text-ink mb-3">{title}</h2>
+        <h2 className="text-lg font-medium text-ink mb-3">{title}</h2>
         <p className="text-ink-2 leading-relaxed mb-4">{intro}</p>
         <ul className="space-y-2">
           {items.map((item, i) => (
@@ -131,7 +131,7 @@ function ImportantSection({ number, title, children }: { number: string; title: 
     <div className="mb-10 p-6 bg-surface rounded-2xl border border-[color:var(--line)]">
       <div className="flex items-center gap-3 mb-4">
         <span className="text-xl text-ink-3">{number}</span>
-        <h2 className="text-lg font-bold text-ink">{title}</h2>
+        <h2 className="text-lg font-medium text-ink">{title}</h2>
       </div>
       <div className="text-ink-2 leading-relaxed">{children}</div>
     </div>
