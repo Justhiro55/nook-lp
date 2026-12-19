@@ -30,7 +30,7 @@ export function SiteHeader() {
       <a href="/" className="-mx-2 flex min-h-[44px] items-center px-2">
         <img src={imgLogo} alt="nook" width={532} height={137} className="h-6 w-auto dark:invert lg:h-7" />
       </a>
-      <TestFlightButton small align="end" />
+      <TestFlightButton small />
     </header>
   )
 }
@@ -123,7 +123,6 @@ export function Hero() {
               />
             </div>
           ))}
-          <span data-glare className="glare" aria-hidden />
         </div>
         <figcaption className="mt-3 w-full max-w-[540px] text-small text-ink-3">{heroCaption(period)}</figcaption>
       </figure>
@@ -144,7 +143,7 @@ export function ScheduleScenes() {
           <Phrases text="次の予定に合わせて、|場面が変わる" />
         </h2>
         <p className="mt-4 max-w-[28em] text-ink-2">
-          予定の名前から、箱庭の中のようすを決めます。アプリで入れた予定も、Google カレンダーの予定も使えます。
+          アプリで入れた予定の名前から、箱庭の中のようすを決めます。
         </p>
       </div>
       <div className="lg:col-span-7">
@@ -283,7 +282,7 @@ export function Closing() {
         iPhone か iPad に TestFlight アプリを入れてから、下のボタンで参加できます。
       </p>
       <div className="mt-8 flex flex-col items-center gap-2">
-        <TestFlightButton align="center" />
+        <TestFlightButton />
         <a href={TESTFLIGHT_APP_URL} target="_blank" rel="noopener noreferrer" className="text-link text-small">
           TestFlight アプリを入れる
         </a>
