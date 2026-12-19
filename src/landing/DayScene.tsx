@@ -214,7 +214,6 @@ export function DayScene() {
                   ))}
                 </div>
               ))}
-              <span data-glare className="glare" aria-hidden />
             </div>
           </div>
         </div>
