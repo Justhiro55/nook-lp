@@ -3,6 +3,7 @@ import { PERIODS, WEATHERS, periodIndexAt, worldSrc, type WeatherId } from './co
 import { useDecodedSwitch, useReducedMotion } from './hooks'
 import { Segmented } from './Segmented'
 import { Phrases } from './Phrases'
+import { useTilt } from './useTilt'
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 const smoothstep = (t: number) => t * t * (3 - 2 * t)
@@ -52,6 +53,7 @@ export function DayScene() {
   }, [])
 
   const scrubbing = !reduced && !manual
+  useTilt(stickyRef, frameRef)
 
   const applyTime = useCallback((value: number) => {
     valueRef.current = value

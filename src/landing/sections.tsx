@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import imgLogo from '../assets/logo.png'
-import imgHero560 from '../assets/hero-night-560.webp'
-import imgHero900 from '../assets/hero-night-900.webp'
+import imgDay560 from '../assets/hero/daytime-560.webp'
+import imgDay900 from '../assets/hero/daytime-900.webp'
+import imgEvening560 from '../assets/hero/evening-560.webp'
+import imgEvening900 from '../assets/hero/evening-900.webp'
+import imgNight560 from '../assets/hero/night-560.webp'
+import imgNight900 from '../assets/hero/night-900.webp'
 import imgIpad from '../assets/ipad-home.webp'
 import imgWidget from '../assets/widget-evening.webp'
 import imgAppIcon from '../assets/app-icon.webp'
@@ -10,24 +14,15 @@ import {
   CATEGORY_COLORS,
   DEMO_FRIENDS,
   SCHEDULE_EXAMPLES,
+  PERIODS,
   TESTFLIGHT_APP_URL,
-  TESTFLIGHT_URL,
   avatarSrc,
+  periodIndexAt,
 } from './content'
+import { useDecodedSwitch } from './hooks'
 import { Phrases } from './Phrases'
-
-function TestFlightButton({ small = false }: { small?: boolean }) {
-  return (
-    <a
-      href={TESTFLIGHT_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`btn-primary ${small ? 'btn-primary--small' : ''}`}
-    >
-      TestFlight で試す
-    </a>
-  )
-}
+import { TestFlightButton } from './TestFlightButton'
+import { useTilt } from './useTilt'
 
 export function SiteHeader() {
   return (
@@ -40,20 +35,65 @@ export function SiteHeader() {
   )
 }
 
-/** 画像が届いてから静かに出す。キャッシュ済みならすぐ出す */
-function useLoaded() {
-  const ref = useRef<HTMLImageElement>(null)
-  const [loaded, setLoaded] = useState(false)
+/**
+ * ヒーローの箱庭。見ている人の時計で、アプリと同じ時間帯（朝 5–11 / 昼 11–17 / 夕方 17–21 / 夜 21–5）の絵を出す。
+ * 絵は同じ分身をアプリで作ったもの。どれも箱が同じ位置・大きさになるよう切り出してあるので、切り替えても箱は動かない。
+ * 朝の絵は無いので、アプリのプリセットと同じく昼の絵を出す
+ */
+const HERO_SCENES = {
+  daytime: { 560: imgDay560, 900: imgDay900, alt: '昼の箱庭。雨の小さな公園で、分身が買い物かごを持って立っている' },
+  evening: { 560: imgEvening560, 900: imgEvening900, alt: '夕方の箱庭。街灯がともる小さな公園に、分身が立っている' },
+  night: { 560: imgNight560, 900: imgNight900, alt: '夜の箱庭。月と星の下の小さな公園に、分身が立っている' },
+} as const
+type HeroScene = keyof typeof HERO_SCENES
+
+const sceneForPeriod = (index: number): HeroScene => (index <= 1 ? 'daytime' : index === 2 ? 'evening' : 'night')
+
+function heroCaption(index: number) {
+  // 朝は昼の絵なので、「いま」とは書かない
+  if (index === 0) return '昼の箱庭'
+  return `いま（${PERIODS[index].label}）の箱庭`
+}
+
+/** 見ている人の時間帯。タブに戻ってきたときに測り直す */
+function useVisitorPeriod() {
+  const [period, setPeriod] = useState(() => periodIndexAt(new Date()))
   useEffect(() => {
-    if (ref.current?.complete) setLoaded(true)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') setPeriod(periodIndexAt(new Date()))
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
-  return { ref, loaded, onLoad: () => setLoaded(true) }
+  return period
 }
 
 export function Hero() {
-  const hero = useLoaded()
+  const period = useVisitorPeriod()
+  // 端末の幅と画素密度から、使う画像の大きさを一度だけ決める
+  const size = useMemo<560 | 900>(
+    () => (Math.min(window.innerWidth - 32, 540) * (window.devicePixelRatio || 1) > 600 ? 900 : 560),
+    [],
+  )
+  const selected = sceneForPeriod(period)
+  const shown = useDecodedSwitch(selected, (k) => HERO_SCENES[k][size])
+  const [visited, setVisited] = useState<HeroScene[]>([shown])
+  if (!visited.includes(shown)) setVisited([...visited, shown])
+  const [loaded, setLoaded] = useState(false)
+  const firstRef = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    if (firstRef.current?.complete) setLoaded(true)
+  }, [])
+
+  const sectionRef = useRef<HTMLElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  useTilt(sectionRef, frameRef)
+
   return (
-    <section className="container-page grid items-center gap-10 pb-20 pt-6 lg:grid-cols-12 lg:gap-12 lg:pb-28 lg:pt-10">
+    <section
+      ref={sectionRef}
+      className="container-page grid items-center gap-10 pb-20 pt-6 lg:grid-cols-12 lg:gap-12 lg:pb-28 lg:pt-10"
+    >
       <div className="lg:col-span-6">
         <h1 className="font-display text-display font-bold">
           <Phrases text="今日の予定が、|小さな世界になる" />
@@ -66,23 +106,26 @@ export function Hero() {
           <span className="text-small text-ink-3">いまはベータ版です</span>
         </div>
       </div>
-      <div className="flex justify-center lg:col-span-6 lg:justify-end">
-        <div className="frame aspect-square w-full max-w-[540px]">
-          <img
-            ref={hero.ref}
-            onLoad={hero.onLoad}
-            data-loaded={hero.loaded}
-            src={imgHero900}
-            srcSet={`${imgHero560} 560w, ${imgHero900} 900w`}
-            sizes="(min-width: 1024px) 540px, calc(100vw - 32px)"
-            width={900}
-            height={900}
-            alt="夜の箱庭。ガラスの箱の中の小さな公園に、分身が立っている"
-            fetchPriority="high"
-            className="reveal-on-load h-full w-full object-cover"
-          />
+      <figure className="flex w-full flex-col items-center lg:col-span-6 lg:items-end">
+        <div ref={frameRef} className="frame aspect-square w-full max-w-[540px]">
+          {visited.map((k, i) => (
+            <div key={k} className="stack-layer" data-active={k === shown} aria-hidden={k !== shown}>
+              <img
+                ref={i === 0 ? firstRef : undefined}
+                onLoad={i === 0 ? () => setLoaded(true) : undefined}
+                data-loaded={i === 0 ? loaded : undefined}
+                src={HERO_SCENES[k][size]}
+                width={size}
+                height={size}
+                alt={k === shown ? HERO_SCENES[k].alt : ''}
+                fetchPriority={i === 0 ? 'high' : undefined}
+                className={i === 0 ? 'reveal-on-load' : undefined}
+              />
+            </div>
+          ))}
         </div>
-      </div>
+        <figcaption className="mt-3 w-full max-w-[540px] text-small text-ink-3">{heroCaption(period)}</figcaption>
+      </figure>
     </section>
   )
 }
@@ -100,7 +143,7 @@ export function ScheduleScenes() {
           <Phrases text="次の予定に合わせて、|場面が変わる" />
         </h2>
         <p className="mt-4 max-w-[28em] text-ink-2">
-          予定の名前から、箱庭の中のようすを決めます。アプリで入れた予定も、Google カレンダーの予定も使えます。
+          アプリで入れた予定の名前から、箱庭の中のようすを決めます。
         </p>
       </div>
       <div className="lg:col-span-7">

@@ -225,6 +225,80 @@
   transition: opacity 360ms var(--ease-out);
 }
 
+/* パソコンで「TestFlight で試す」を押したときの QR コードの画面。開くとき 240ms、閉じるとき 160ms */
+.tf-dialog {
+  width: min(360px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: rgb(var(--surface));
+  color: rgb(var(--ink));
+  box-shadow: 0 0 0 0.5px rgb(17 24 39 / 0.1), 0 24px 64px -16px rgb(17 24 39 / 0.4);
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.tf-dialog[data-open='true'] {
+  opacity: 1;
+  transform: none;
+  transition-duration: 240ms;
+}
+.tf-dialog::backdrop {
+  background: rgb(17 18 20 / 0);
+  transition: background-color 160ms ease;
+}
+.tf-dialog[data-open='true']::backdrop {
+  background: rgb(17 18 20 / 0.36);
+  transition-duration: 240ms;
+}
+@media (prefers-color-scheme: dark) {
+  .tf-dialog {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 64px -16px rgb(0 0 0 / 0.7);
+  }
+  .tf-dialog[data-open='true']::backdrop {
+    background: rgb(0 0 0 / 0.56);
+  }
+}
+/* 開いているあいだは、後ろのページを動かさない */
+html {
+  scrollbar-gutter: stable;
+}
+html:has(.tf-dialog[open]) {
+  overflow: hidden;
+}
+.tf-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 9999px;
+  color: rgb(var(--ink-2));
+  transition: background-color 150ms ease, color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tf-close:hover {
+    background: rgb(var(--muted));
+    color: rgb(var(--ink));
+  }
+}
+/* 暗い画面でも読み取れるよう、QR はいつも白い地に置く。まわりの余白は QR の点 4 つ分 */
+.qr-tile {
+  display: block;
+  padding: 24px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--image-outline);
+}
+.qr-tile img {
+  display: block;
+  width: 176px;
+  height: 176px;
+}
+
 /* 1日の箱庭: 広い画面ではスクロールのあいだ箱庭を留める */
 @media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
   .day-track {
@@ -254,7 +328,8 @@
     transition-delay: 200ms;
   }
   .btn-primary,
-  .btn-primary:active {
+  .btn-primary:active,
+  .tf-dialog {
     transform: none;
   }
 }
