@@ -225,6 +225,73 @@
   transition: opacity 360ms var(--ease-out);
 }
 
+/* ガラスに当たる光。マウスのほうへ少し滑る（useTilt が transform と opacity だけを変える） */
+.glare {
+  position: absolute;
+  left: -50%;
+  top: -50%;
+  width: 200%;
+  height: 200%;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.08) 16%, transparent 34%);
+  mix-blend-mode: screen;
+}
+
+/* QR コード。ボタンの端から出る（出るとき 180ms、消えるとき 120ms） */
+.qr-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  z-index: 50;
+  display: flex;
+  width: 196px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 10px;
+  border-radius: 20px;
+  background: rgb(var(--surface));
+  box-shadow: 0 0 0 0.5px rgb(17 24 39 / 0.1), 0 1px 2px rgb(17 24 39 / 0.08), 0 16px 32px -12px rgb(17 24 39 / 0.3);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.97);
+  transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out), visibility 0s linear 120ms;
+}
+.qr-popover[data-align='start'] {
+  left: 0;
+  transform-origin: top left;
+}
+.qr-popover[data-align='end'] {
+  right: 0;
+  transform-origin: top right;
+}
+.qr-popover[data-align='center'] {
+  left: calc(50% - 98px);
+  transform-origin: top center;
+}
+.qr-popover[data-open='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), visibility 0s;
+}
+/* 暗い画面でも読み取れるよう、QR はいつも白い地に置く。外の角丸 20 = 中 8 + 余白 12 */
+.qr-tile {
+  display: block;
+  padding: 14px;
+  border-radius: 8px;
+  background: #fff;
+}
+.qr-tile img {
+  display: block;
+  width: 120px;
+  height: 120px;
+}
+
 /* 1日の箱庭: 広い画面ではスクロールのあいだ箱庭を留める */
 @media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
   .day-track {
@@ -254,7 +321,8 @@
     transition-delay: 200ms;
   }
   .btn-primary,
-  .btn-primary:active {
+  .btn-primary:active,
+  .qr-popover {
     transform: none;
   }
 }
