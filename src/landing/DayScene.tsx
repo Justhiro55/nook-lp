@@ -192,7 +192,7 @@ export function DayScene() {
               ref={frameRef}
               role="img"
               aria-label={`${period.label}・${weatherLabel}の箱庭`}
-              className={`frame aspect-square w-full lg:w-[min(100%,600px,calc(100svh-160px))] ${scrubbing ? '' : 'is-stepping'}`}
+              className={`frame aspect-square w-full max-w-[600px] lg:w-[min(100%,600px,calc(100svh-160px))] ${scrubbing ? '' : 'is-stepping'}`}
             >
               {mounted.map((w) => (
                 <div key={w} className="stack-layer" data-active={w === shownWeather}>
